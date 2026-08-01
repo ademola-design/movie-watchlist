@@ -1,30 +1,29 @@
 import { useState } from "react"
+import { supabase } from "./supabaseClient"
 
-
-function AddMovie({moveList, setMovieList, openForm, setOpenForm}){
+function AddMovie({setMovieList, openForm, setOpenForm}){
 
   const [title, setTitle] = useState("");
   const [year, setYear] = useState("");
   const [genre, setGenre] = useState("");
   const [image, setImage] = useState("");
 
-  function handleAddMovie(e){
-
+  async function handleAddMovie(e){
     e.preventDefault();
 
     if(!title || !year || genre === "" || !image) return;
 
-    const newMovie = {
-      title, 
-      year, 
-      genre, 
-      image,
-      watched: false,
-      watchList: false,
-      favorite: false 
+    const { data, error } = await supabase
+      .from('movies')
+      .insert([{ title, year, genre, image, watched: false, watchlist: false, favorite: false }])
+      .select();
+
+    if (error) {
+      console.error(error);
+      return;
     }
 
-    setMovieList(m => [...m, newMovie])
+    setMovieList(m => [...m, data[0]]);
 
     setTitle("");
     setGenre("");
@@ -33,7 +32,7 @@ function AddMovie({moveList, setMovieList, openForm, setOpenForm}){
     setOpenForm(!openForm);
   }
 
-    return (
+  return (
         <form className='add-form' onSubmit={handleAddMovie}>
             <input type='text' value={title} onChange={(e) => setTitle(e.target.value)} placeholder='Enter a movie name...'/>
 
